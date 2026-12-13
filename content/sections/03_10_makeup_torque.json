@@ -1,17 +1,56 @@
 {
   "section_id": "03_10_makeup_torque",
-  "title": "Значения момента свинчивания замковых соединений",
-  "version": "0.1-draft",
-  "columns": [
-    { "key": "pipe_od", "label": "Наружный диаметр, мм", "unit": "мм" },
-    { "key": "connection", "label": "Соединение", "unit": null },
-    { "key": "torque", "label": "Момент", "unit": "Н·м" }
+  "title": "Значения момента свинчивания замковых соединений и усилия на канате УМК бурильного инструмента ООО «ИНК-Сервис»",
+  "type": "table_group",
+  "description": "Рекомендуемые моменты затяжки и значения для ключей КМБ-М.",
+  "search_tags": [
+    "момент свинчивания", "замковые соединения", "усилие на канате", 
+    "УМК", "инструмент API 7", "ГОСТ 50864-96", "ключи", "КМБ-М", 
+    "ТБПК", "ТБТ", "УБТ", "РУСТАМА"
   ],
-  "rows": [
+  "groups": [
     {
-      "pipe_od": 114.3,
-      "connection": "NC 50",
-      "torque": 12000
+      "group_title": "Значения момента свинчивания бурильного инструмента",
+      "columns": [
+        { "key": "api_tool", "label": "Инструмент API 7", "unit": null },
+        { "key": "tool_name", "label": "Инструмент", "unit": null },
+        { "key": "gost_thread", "label": "ГОСТ 50864-96 Замковая резьба", "unit": null },
+        { "key": "api_thread", "label": "API 7 Замковая резьба", "unit": null },
+        { "key": "rec_torque", "label": "Рекомендуемый момент затяжки (Recommended Make up Torque)", "unit": "kN*m" },
+        { "key": "rustam_torque", "label": "Оптимальный момент свинчивания с учётом фрикционного коэффициента «РУСТАМА» (Рычаг КМБ-М 1 м)", "unit": "kN*m" }
+      ],
+      "rows": [
+        { "api_tool": "5\" DP, S-135", "tool_name": "ТБПК «127»", "gost_thread": "3-133", "api_thread": "NC 50", "rec_torque": 38, "rustam_torque": 42 },
+        { "api_tool": "5\" DP, S-135", "tool_name": "ТБПК «127»", "gost_thread": "3-133", "api_thread": "HLIDS 50", "rec_torque": 42.2, "rustam_torque": 46 },
+        { "api_tool": "5\" DP, S-135", "tool_name": "ТБПК «127»", "gost_thread": "3-133", "api_thread": "TDSA", "rec_torque": 38, "rustam_torque": 42 },
+        { "api_tool": "4 1/2\" DP, S-135", "tool_name": "ТБПК «114,3»", "gost_thread": "3-108", "api_thread": "EXD SG-40", "rec_torque": 35.3, "rustam_torque": 39 },
+        { "api_tool": "4\" DP, S-135", "tool_name": "ТБПК «102»", "gost_thread": "3-108", "api_thread": "HLIDS 40", "rec_torque": 25.5, "rustam_torque": 28 },
+        { "api_tool": "3 1/2\" DP, S-135", "tool_name": "ТБПК «89»", "gost_thread": "3-102", "api_thread": "HLIDS 38", "rec_torque": 21, "rustam_torque": 23 },
+        { "api_tool": "5\" HWDP", "tool_name": "ТБТ «127»", "gost_thread": "3-133", "api_thread": "NC 50", "rec_torque": 39.2, "rustam_torque": 43 },
+        { "api_tool": "3 1/2\" HWDP", "tool_name": "ТБТ «89»", "gost_thread": "3-102", "api_thread": "HLIDS 38", "rec_torque": 31.2, "rustam_torque": 34 },
+        { "api_tool": "4\" HWDP", "tool_name": "ТБТ «102»", "gost_thread": "3-108", "api_thread": "HLIDS 40", "rec_torque": 30.5, "rustam_torque": 33 },
+        { "api_tool": "3 1/2\" HWDP", "tool_name": "ТБТ «89»", "gost_thread": "3-102", "api_thread": "NC 38", "rec_torque": 21.7, "rustam_torque": 24 },
+        { "api_tool": "4\" HWDP", "tool_name": "ТБТ «102»", "gost_thread": "3-108", "api_thread": "NC 40", "rec_torque": 20, "rustam_torque": 22 },
+        { "api_tool": "8 1/4\" DC", "tool_name": "УБТ «203»", "gost_thread": "3-152", "api_thread": "65/8\" Reg", "rec_torque": 65.3, "rustam_torque": 72 },
+        { "api_tool": "8 1/4\" DC", "tool_name": "УБТ «203»", "gost_thread": "3-171", "api_thread": "65/8\" FH", "rec_torque": 68.3, "rustam_torque": 75 },
+        { "api_tool": "9\" DC", "tool_name": "УБТ «229»", "gost_thread": "3-171", "api_thread": "65/8\" FH", "rec_torque": 73, "rustam_torque": 80 }
+      ]
+    },
+    {
+      "group_title": "Применяемые ключи (Максимальный допустимый момент / Максимальное усилие на канате)",
+      "columns": [
+        { "key": "key_name", "label": "Применяемые ключи", "unit": null },
+        { "key": "max_torque", "label": "Максимальный допустимый момент", "unit": "kN*m" },
+        { "key": "max_rope_force", "label": "Максимальное усилие на канате", "unit": "kN*m" }
+      ],
+      "rows": [
+        { "key_name": "КМБ-М", "max_torque": 88, "max_rope_force": 88 },
+        { "key_name": "TQ 340-35Y", "max_torque": 22.5, "max_rope_force": 22.5 },
+        { "key_name": "ZQ 203-100", "max_torque": 54, "max_rope_force": 54 },
+        { "key_name": "AKG 4.0", "max_torque": 30, "max_rope_force": 30 },
+        { "key_name": "ГШК-1500", "max_torque": 18, "max_rope_force": 18 },
+        { "key_name": "IR-100-K", "max_torque": 100, "max_rope_force": 100 }
+      ]
     }
   ]
 }
