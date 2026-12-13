@@ -1,0 +1,34 @@
+{
+  "section_id": "03_11_critical_loads",
+  "title": "Значения критических нагрузок для бурильного инструмента ООО «ИНК-Сервис»",
+  "type": "table",
+  "description": "Предельные растягивающие нагрузки для замковых соединений и тела трубы.",
+  "search_tags": [
+    "критические нагрузки", "растягивающая нагрузка", "предел текучести", 
+    "замковое соединение", "тело трубы", "бурильный инструмент", "нагрузка"
+  ],
+  "columns": [
+    { "key": "api_tool", "label": "Инструмент API 7", "unit": null },
+    { "key": "tool_name", "label": "Инструмент", "unit": null },
+    { "key": "gost_thread", "label": "ГОСТ 50864-96 Замковая резьба", "unit": null },
+    { "key": "api_thread", "label": "API 7 Замковая резьба", "unit": null },
+    { "key": "joint_max_load", "label": "Макс. растягивающая нагрузка для замкового соединения (при нулевом моменте кручения)", "unit": "kN" },
+    { "key": "pipe_max_load", "label": "Макс. растягивающая нагрузка для тела трубы (при нулевом моменте кручения)", "unit": "kN" }
+  ],
+  "rows": [
+    { "api_tool": "5\" DP, S-135", "tool_name": "ТБПК «127»", "gost_thread": "3-133", "api_thread": "NC 50", "joint_max_load": 6300.0, "pipe_max_load": 2494.0 },
+    { "api_tool": "5\" DP, S-135", "tool_name": "ТБПК «127»", "gost_thread": "3-133", "api_thread": "HLIDS 50", "joint_max_load": 5652.0, "pipe_max_load": 2498.0 },
+    { "api_tool": "5\" DP, S-135", "tool_name": "ТБПК «127»", "gost_thread": "3-133", "api_thread": "TDS A", "joint_max_load": 5648.0, "pipe_max_load": 2494.0 },
+    { "api_tool": "4 1/2\" DP, S-135", "tool_name": "ТБПК «114,3»", "gost_thread": "3-108", "api_thread": "EXD SG-40", "joint_max_load": 4061.0, "pipe_max_load": 2645.0 },
+    { "api_tool": "4\" DP, S-135", "tool_name": "ТБПК «102»", "gost_thread": "3-108", "api_thread": "HLIDS 40", "joint_max_load": 3996.0, "pipe_max_load": 1797.0 },
+    { "api_tool": "3 1/2\" DP, S-135", "tool_name": "ТБПК «89»", "gost_thread": "3-102", "api_thread": "HLIDS 38", "joint_max_load": 3752.0, "pipe_max_load": 1701.0 },
+    { "api_tool": "5\" HWDP", "tool_name": "ТБТ «127»", "gost_thread": "3-133", "api_thread": "NC 50", "joint_max_load": 5189.0, "pipe_max_load": 3190.0 },
+    { "api_tool": "3 1/2\" HWDP", "tool_name": "ТБТ «89»", "gost_thread": "3-102", "api_thread": "HLIDS 38", "joint_max_load": 3752.0, "pipe_max_load": 2334.0 },
+    { "api_tool": "4\" HWDP", "tool_name": "ТБТ «102»", "gost_thread": "3-108", "api_thread": "HLIDS 40", "joint_max_load": 3996.0, "pipe_max_load": 1893.0 },
+    { "api_tool": "3 1/2\" HWDP", "tool_name": "ТБТ «89»", "gost_thread": "3-102", "api_thread": "NC 38", "joint_max_load": 3540.0, "pipe_max_load": 2334.0 },
+    { "api_tool": "4\" HWDP", "tool_name": "ТБТ «102»", "gost_thread": "3-108", "api_thread": "NC 40", "joint_max_load": 2422.0, "pipe_max_load": 1893.0 },
+    { "api_tool": "8 1/4\" DC", "tool_name": "УБТ «229»", "gost_thread": "3-152", "api_thread": "3-152", "joint_max_load": 6570.0, "pipe_max_load": null },
+    { "api_tool": "8 1/4\" DC", "tool_name": "УБТ «203»", "gost_thread": "3-171", "api_thread": "6 5/8\" FH", "joint_max_load": 9870.0, "pipe_max_load": null },
+    { "api_tool": "9\" DC", "tool_name": "УБТ «229»", "gost_thread": "3-171", "api_thread": "6 5/8\" FH", "joint_max_load": 8955.0, "pipe_max_load": null }
+  ]
+}
