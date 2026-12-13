@@ -1,1 +1,17 @@
-
+{
+  "section_id": "03_10_makeup_torque",
+  "title": "Значения момента свинчивания замковых соединений",
+  "version": "0.1-draft",
+  "columns": [
+    { "key": "pipe_od", "label": "Наружный диаметр, мм", "unit": "мм" },
+    { "key": "connection", "label": "Соединение", "unit": null },
+    { "key": "torque", "label": "Момент", "unit": "Н·м" }
+  ],
+  "rows": [
+    {
+      "pipe_od": 114.3,
+      "connection": "NC 50",
+      "torque": 12000
+    }
+  ]
+}
