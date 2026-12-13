@@ -7,7 +7,7 @@
     "title": { "type": "string" },
     "type": { 
       "type": "string", 
-      "enum": ["table", "image_matrix", "text"] 
+      "enum": ["table", "table_group", "image_matrix", "text"] 
     },
     "version": { "type": "string" },
     "description": { "type": "string" },
@@ -35,6 +35,20 @@
     "rows": {
       "type": "array",
       "items": { "type": "object" }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "group_title": { "type": "string" },
+          "rows": {
+            "type": "array",
+            "items": { "type": "object" }
+          }
+        },
+        "required": ["group_title", "rows"]
+      }
     }
   },
   "required": ["section_id", "title", "type"]
