@@ -1,11 +1,25 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "TechnicalTable",
+  "title": "SectionData",
   "type": "object",
   "properties": {
     "section_id": { "type": "string" },
     "title": { "type": "string" },
+    "type": { 
+      "type": "string", 
+      "enum": ["table", "image_matrix", "text"] 
+    },
     "version": { "type": "string" },
+    "description": { "type": "string" },
+    "search_tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "image_path": { "type": "string" },
+    "images": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
     "columns": {
       "type": "array",
       "items": {
@@ -23,5 +37,5 @@
       "items": { "type": "object" }
     }
   },
-  "required": ["section_id", "title", "columns", "rows"]
+  "required": ["section_id", "title", "type"]
 }
