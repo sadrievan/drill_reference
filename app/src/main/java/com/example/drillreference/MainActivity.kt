@@ -4,15 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -20,6 +27,7 @@ import coil.compose.AsyncImage
 import kotlinx.serialization.json.*
 import java.io.InputStream
 
+// --- МОДЕЛИ ДАННЫХ ---
 @kotlinx.serialization.Serializable
 data class Section(
     val section_id: String,
@@ -36,8 +44,13 @@ data class Section(
 data class Column(val key: String, val label: String, val unit: String? = null)
 
 @kotlinx.serialization.Serializable
-data class TableGroup(val group_title: String, val rows: List<JsonObject>)
+data class TableGroup(
+    val group_title: String, 
+    val rows: List<JsonObject>,
+    val columns: List<Column>? = null // <-- ДОБАВИЛИ КОЛОНКИ СЮДА
+)
 
+// --- ГЛАВНЫЙ ЭКРАН ---
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,7 +90,7 @@ fun loadAllSections(context: android.content.Context): List<Section> {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainListScreen(sections: List<Section>, onSectionClick: (Section) -> Unit) {
-    Scaffold(topBar = { TopAppBar(title = { Text("Справочник ИТР") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("Справочник мастера") }) }) { padding ->
         LazyColumn(modifier = Modifier.padding(padding).padding(16.dp)) {
             items(sections) { section ->
                 Card(
@@ -108,16 +121,23 @@ fun DetailScreen(section: Section, onBack: () -> Unit) {
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).padding(16.dp)) {
+        // ДОБАВИЛИ verticalScroll, ЧТОБЫ СТРАНИЦА ЛИСТАЛАСЬ ВНИЗ
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
             Text(section.description ?: "", modifier = Modifier.padding(bottom = 16.dp))
             
             when (section.type) {
                 "image_matrix" -> {
-                    AsyncImage(
-                        model = section.image_path?.let { "file:///android_asset/$it" },
-                        contentDescription = "Matrix",
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    if (section.image_path != null) {
+                        ZoomableImage(
+                            model = "file:///android_asset/${section.image_path}",
+                            contentDescription = "Matrix"
+                        )
+                    }
                 }
                 "table" -> {
                     TableView(columns = section.columns ?: emptyList(), rows = section.rows ?: emptyList())
@@ -125,7 +145,9 @@ fun DetailScreen(section: Section, onBack: () -> Unit) {
                 "table_group" -> {
                     section.groups?.forEach { group ->
                         Text(group.group_title, fontWeight = FontWeight.Bold, color = Color(0xFF1E88E5), modifier = Modifier.padding(vertical = 8.dp))
-                        TableView(columns = section.columns ?: emptyList(), rows = group.rows)
+                        // ИСПРАВЛЕНИЕ: берем колонки из группы, если их нет - из секции
+                        val groupColumns = group.columns ?: section.columns ?: emptyList()
+                        TableView(columns = groupColumns, rows = group.rows)
                         Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
@@ -134,10 +156,45 @@ fun DetailScreen(section: Section, onBack: () -> Unit) {
     }
 }
 
+// --- НОВЫЙ КОМПОНЕНТ ДЛЯ ЗУМА КАРТИНОК ---
+@Composable
+fun ZoomableImage(model: Any?, contentDescription: String?) {
+    var scale by remember { mutableStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+
+    val state = rememberTransformableState { zoomChange, offsetChange, _ ->
+        scale = (scale * zoomChange).coerceIn(1f, 5f) // Ограничиваем зум от 1х до 5х
+        offset += offsetChange
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 300.dp, max = 600.dp) // Ограничиваем высоту
+            .clipToBounds()
+            .transformable(state = state) // Включаем обработку жестов (зум)
+    ) {
+        AsyncImage(
+            model = model,
+            contentDescription = contentDescription,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer(
+                    scaleX = scale,
+                    scaleY = scale,
+                    translationX = offset.x,
+                    translationY = offset.y
+                ),
+            contentScale = ContentScale.Fit
+        )
+    }
+}
+
 @Composable
 fun TableView(columns: List<Column>, rows: List<JsonObject>) {
     val scrollState = rememberScrollState()
     Column(modifier = Modifier.horizontalScroll(scrollState)) {
+        // Заголовки
         Row(modifier = Modifier.background(Color(0xFFE0E0E0))) {
             columns.forEach { col ->
                 Text(
@@ -147,6 +204,7 @@ fun TableView(columns: List<Column>, rows: List<JsonObject>) {
                 )
             }
         }
+        // Строки
         rows.forEach { row ->
             Row {
                 columns.forEach { col ->
