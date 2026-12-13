@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable // Импорт для клика по заголовку
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
@@ -22,7 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow // Для многоточия
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -92,19 +93,18 @@ fun loadAllSections(context: android.content.Context): List<Section> {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainListScreen(sections: List<Section>, onSectionClick: (Section) -> Unit) {
-    // Оборачиваем все в Box, чтобы добавить фон
     Box(modifier = Modifier.fillMaxSize()) {
-        // Фоновое изображение (ждем от тебя файл background.png)
+        // Фоновая картинка (если она есть в assets/images/background.png)
         AsyncImage(
             model = "file:///android_asset/assets/images/background.png",
             contentDescription = "Background",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
-            alpha = 0.3f // Делаем его полупрозрачным, чтобы не мешал читать текст
+            alpha = 0.3f 
         )
 
         Scaffold(
-            containerColor = Color.Transparent, // Делаем фон Scaffold прозрачным
+            containerColor = Color.Transparent, 
             topBar = { TopAppBar(title = { Text("Справочник мастера") }) }
         ) { padding ->
             LazyColumn(modifier = Modifier.padding(padding).padding(16.dp)) {
@@ -128,16 +128,31 @@ fun MainListScreen(sections: List<Section>, onSectionClick: (Section) -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(section: Section, onBack: () -> Unit) {
+    var showFullTitle by remember { mutableStateOf(false) }
+
+    if (showFullTitle) {
+        AlertDialog(
+            onDismissRequest = { showFullTitle = false },
+            title = { Text("Полное название раздела") },
+            text = { Text(section.title, fontSize = 18.sp) },
+            confirmButton = {
+                TextButton(onClick = { showFullTitle = false }) {
+                    Text("Понятно")
+                }
+            }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { 
-                    // ИСПРАВЛЕНИЕ 2: Запрещаем перенос строк и добавляем многоточие
                     Text(
                         text = section.title, 
                         fontSize = 16.sp,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clickable { showFullTitle = true }
                     ) 
                 },
                 navigationIcon = {
@@ -228,7 +243,6 @@ fun TableView(columns: List<Column>, rows: List<JsonObject>) {
         rows.forEach { row ->
             Row {
                 columns.forEach { col ->
-                    // ИСПРАВЛЕНИЕ 1: Используем jsonPrimitive.content для чистого текста (без бэкслешей)
                     val cellValue = row[col.key]?.let { 
                         if (it is JsonPrimitive) it.content else it.toString() 
                     } ?: "-"
