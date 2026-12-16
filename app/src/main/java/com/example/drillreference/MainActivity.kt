@@ -2,6 +2,7 @@ package com.example.drillreference
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,18 +68,20 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 val sections = remember { loadAllSections(this) }
-                var selectedSection by remember { mutableStateOf<Section?>(null) }
 
-                if (selectedSection == null) {
-                    MainListScreen(sections) { selectedSection = it }
+                // Стек навигации: список открытых разделов
+                val backStack = remember { mutableStateListOf<Section>() }
+                val currentSection = backStack.lastOrNull()
+
+                if (currentSection == null) {
+                    MainListScreen(sections) { backStack.add(it) }
                 } else {
                     DetailScreen(
-                        section = selectedSection!!,
-                        allSections = sections,
-                        onBack = { selectedSection = null },
+                        section = currentSection,
+                        onBack = { backStack.removeLastOrNull() },
                         onNavigate = { targetId ->
                             val target = sections.find { it.section_id == targetId }
-                            if (target != null) selectedSection = target
+                            if (target != null) backStack.add(target)
                         }
                     )
                 }
@@ -143,10 +146,12 @@ fun MainListScreen(sections: List<Section>, onSectionClick: (Section) -> Unit) {
 @Composable
 fun DetailScreen(
     section: Section,
-    allSections: List<Section>,
     onBack: () -> Unit,
     onNavigate: (String) -> Unit
 ) {
+    // Системная кнопка "Назад" ведёт себя так же, как "< Назад" в шапке
+    BackHandler(onBack = onBack)
+
     var showFullTitle by remember { mutableStateOf(false) }
 
     if (showFullTitle) {
