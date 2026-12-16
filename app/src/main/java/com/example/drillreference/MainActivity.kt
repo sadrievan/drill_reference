@@ -42,7 +42,9 @@ data class Section(
     val columns: List<Column>? = null,
     val rows: List<JsonObject>? = null,
     val groups: List<TableGroup>? = null,
-    val buttons: List<ActionButton>? = null
+    val buttons: List<ActionButton>? = null,
+    val blocks: List<InstructionBlock>? = null,
+    val variants: List<InstructionVariant>? = null
 )
 
 @kotlinx.serialization.Serializable
@@ -61,6 +63,18 @@ data class ActionButton(
     val target_section_id: String
 )
 
+@kotlinx.serialization.Serializable
+data class InstructionBlock(
+    val heading: String,
+    val items: List<String>
+)
+
+@kotlinx.serialization.Serializable
+data class InstructionVariant(
+    val variant_title: String,
+    val blocks: List<InstructionBlock>
+)
+
 // --- ГЛАВНЫЙ ЭКРАН ---
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,7 +83,6 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 val sections = remember { loadAllSections(this) }
 
-                // Стек навигации: список открытых разделов
                 val backStack = remember { mutableStateListOf<Section>() }
                 val currentSection = backStack.lastOrNull()
 
@@ -149,10 +162,10 @@ fun DetailScreen(
     onBack: () -> Unit,
     onNavigate: (String) -> Unit
 ) {
-    // Системная кнопка "Назад" ведёт себя так же, как "< Назад" в шапке
     BackHandler(onBack = onBack)
 
     var showFullTitle by remember { mutableStateOf(false) }
+    var selectedVariantIndex by remember(section.section_id) { mutableStateOf(0) }
 
     if (showFullTitle) {
         AlertDialog(
@@ -223,13 +236,57 @@ fun DetailScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
+                "text_instructions" -> {
+                    // Если есть варианты (например, подъем / спуск) — рисуем переключатель
+                    if (!section.variants.isNullOrEmpty()) {
+                        val variants = section.variants
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            variants.forEachIndexed { index, variant ->
+                                val isSelected = index == selectedVariantIndex
+                                Button(
+                                    onClick = { selectedVariantIndex = index },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (isSelected) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.surfaceVariant,
+                                        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                ) {
+                                    Text(
+                                        text = variant.variant_title,
+                                        textAlign = TextAlign.Center,
+                                        fontSize = 13.sp,
+                                        maxLines = 3
+                                    )
+                                }
+                            }
+                        }
+                        val currentVariant = variants.getOrNull(selectedVariantIndex)
+                        if (currentVariant != null) {
+                            Text(
+                                text = currentVariant.variant_title,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = Color(0xFFD32F2F),
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            )
+                            InstructionBlocksView(currentVariant.blocks)
+                        }
+                    } else {
+                        InstructionBlocksView(section.blocks ?: emptyList())
+                    }
+                }
             }
 
             // --- КНОПКИ ПЕРЕХОДОВ МЕЖДУ РАЗДЕЛАМИ ---
             if (!section.buttons.isNullOrEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Переходы к действиям:",
+                    text = "Переходы:",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -247,6 +304,36 @@ fun DetailScreen(
                             modifier = Modifier.padding(vertical = 6.dp)
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun InstructionBlocksView(blocks: List<InstructionBlock>) {
+    blocks.forEach { block ->
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                Text(
+                    text = block.heading,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 6.dp)
+                )
+                block.items.forEach { item ->
+                    Text(
+                        text = item,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
                 }
             }
         }
