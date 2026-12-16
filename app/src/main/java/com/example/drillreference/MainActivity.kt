@@ -118,7 +118,25 @@ fun loadAllSections(context: android.content.Context): List<Section> {
     } catch (e: Exception) {
         e.printStackTrace()
     }
-    return sections.sortedBy { it.section_id }
+
+    // Явный порядок вывода разделов на главном экране
+    val priorityOrder = listOf(
+        "03_09_pipes",
+        "03_10_makeup_torque",
+        "03_11_critical_loads",
+        "02_01_pressure_drop",
+        "12_00_stuck_determ",
+        "12_01_mech_stuck",
+        "12_02_diff_stuck",
+        "12_03_sludge_block"
+    )
+
+    return sections.sortedWith(
+        compareBy<Section>(
+            { priorityOrder.indexOf(it.section_id).takeIf { idx -> idx >= 0 } ?: Int.MAX_VALUE },
+            { it.section_id }
+        )
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -135,7 +153,7 @@ fun MainListScreen(sections: List<Section>, onSectionClick: (Section) -> Unit) {
 
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { TopAppBar(title = { Text("Справочник мастера") }) }
+            topBar = { TopAppBar(title = { Text("Справочник ИТР") }) }
         ) { padding ->
             LazyColumn(modifier = Modifier.padding(padding).padding(16.dp)) {
                 items(sections) { section ->
@@ -237,7 +255,6 @@ fun DetailScreen(
                     }
                 }
                 "text_instructions" -> {
-                    // Если есть варианты (например, подъем / спуск) — рисуем переключатель
                     if (!section.variants.isNullOrEmpty()) {
                         val variants = section.variants
                         Row(
@@ -282,7 +299,6 @@ fun DetailScreen(
                 }
             }
 
-            // --- КНОПКИ ПЕРЕХОДОВ МЕЖДУ РАЗДЕЛАМИ ---
             if (!section.buttons.isNullOrEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
