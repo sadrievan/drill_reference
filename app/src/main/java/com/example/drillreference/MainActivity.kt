@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable // Импорт для клика по заголовку
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -23,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,7 +40,8 @@ data class Section(
     val image_path: String? = null,
     val columns: List<Column>? = null,
     val rows: List<JsonObject>? = null,
-    val groups: List<TableGroup>? = null
+    val groups: List<TableGroup>? = null,
+    val buttons: List<ActionButton>? = null
 )
 
 @kotlinx.serialization.Serializable
@@ -48,9 +49,15 @@ data class Column(val key: String, val label: String, val unit: String? = null)
 
 @kotlinx.serialization.Serializable
 data class TableGroup(
-    val group_title: String, 
+    val group_title: String,
     val rows: List<JsonObject>,
     val columns: List<Column>? = null
+)
+
+@kotlinx.serialization.Serializable
+data class ActionButton(
+    val label: String,
+    val target_section_id: String
 )
 
 // --- ГЛАВНЫЙ ЭКРАН ---
@@ -65,7 +72,15 @@ class MainActivity : ComponentActivity() {
                 if (selectedSection == null) {
                     MainListScreen(sections) { selectedSection = it }
                 } else {
-                    DetailScreen(selectedSection!!) { selectedSection = null }
+                    DetailScreen(
+                        section = selectedSection!!,
+                        allSections = sections,
+                        onBack = { selectedSection = null },
+                        onNavigate = { targetId ->
+                            val target = sections.find { it.section_id == targetId }
+                            if (target != null) selectedSection = target
+                        }
+                    )
                 }
             }
         }
@@ -94,17 +109,16 @@ fun loadAllSections(context: android.content.Context): List<Section> {
 @Composable
 fun MainListScreen(sections: List<Section>, onSectionClick: (Section) -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
-        // Фоновая картинка (если она есть в assets/images/background.png)
         AsyncImage(
             model = "file:///android_asset/assets/images/background.png",
             contentDescription = "Background",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
-            alpha = 0.3f 
+            alpha = 0.3f
         )
 
         Scaffold(
-            containerColor = Color.Transparent, 
+            containerColor = Color.Transparent,
             topBar = { TopAppBar(title = { Text("Справочник мастера") }) }
         ) { padding ->
             LazyColumn(modifier = Modifier.padding(padding).padding(16.dp)) {
@@ -127,7 +141,12 @@ fun MainListScreen(sections: List<Section>, onSectionClick: (Section) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailScreen(section: Section, onBack: () -> Unit) {
+fun DetailScreen(
+    section: Section,
+    allSections: List<Section>,
+    onBack: () -> Unit,
+    onNavigate: (String) -> Unit
+) {
     var showFullTitle by remember { mutableStateOf(false) }
 
     if (showFullTitle) {
@@ -146,14 +165,14 @@ fun DetailScreen(section: Section, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { 
+                title = {
                     Text(
-                        text = section.title, 
+                        text = section.title,
                         fontSize = 16.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.clickable { showFullTitle = true }
-                    ) 
+                    )
                 },
                 navigationIcon = {
                     TextButton(onClick = onBack) { Text("< Назад") }
@@ -167,8 +186,13 @@ fun DetailScreen(section: Section, onBack: () -> Unit) {
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Text(section.description ?: "", modifier = Modifier.padding(bottom = 16.dp))
-            
+            if (!section.description.isNullOrBlank()) {
+                Text(
+                    text = section.description,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+            }
+
             when (section.type) {
                 "image_matrix" -> {
                     if (section.image_path != null) {
@@ -183,10 +207,40 @@ fun DetailScreen(section: Section, onBack: () -> Unit) {
                 }
                 "table_group" -> {
                     section.groups?.forEach { group ->
-                        Text(group.group_title, fontWeight = FontWeight.Bold, color = Color(0xFF1E88E5), modifier = Modifier.padding(vertical = 8.dp))
+                        Text(
+                            group.group_title,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1E88E5),
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
                         val groupColumns = group.columns ?: section.columns ?: emptyList()
                         TableView(columns = groupColumns, rows = group.rows)
                         Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
+            }
+
+            // --- КНОПКИ ПЕРЕХОДОВ МЕЖДУ РАЗДЕЛАМИ ---
+            if (!section.buttons.isNullOrEmpty()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Переходы к действиям:",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                section.buttons.forEach { btn ->
+                    Button(
+                        onClick = { onNavigate(btn.target_section_id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = btn.label,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(vertical = 6.dp)
+                        )
                     }
                 }
             }
@@ -243,10 +297,10 @@ fun TableView(columns: List<Column>, rows: List<JsonObject>) {
         rows.forEach { row ->
             Row {
                 columns.forEach { col ->
-                    val cellValue = row[col.key]?.let { 
-                        if (it is JsonPrimitive) it.content else it.toString() 
+                    val cellValue = row[col.key]?.let {
+                        if (it is JsonPrimitive) it.content else it.toString()
                     } ?: "-"
-                    
+
                     Text(
                         text = cellValue,
                         modifier = Modifier.padding(8.dp).width(120.dp)
